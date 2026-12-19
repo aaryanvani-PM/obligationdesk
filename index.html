@@ -1,0 +1,68 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ObligationDesk — when should a compliance agent act alone?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#dfe5dc;color:#17231d;font-family:"IBM Plex Sans",sans-serif}
+header{background:#17352b;color:#eef3ec;padding:22px 28px;border-bottom:6px solid #d99a26}
+h1{font-family:"Space Grotesk";font-size:clamp(28px,4vw,44px);margin:0 0 6px;letter-spacing:-.02em}
+.lede{max-width:900px;font-size:17px;line-height:1.45;margin:0}
+.steps{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.steps span{border:1px solid #7fa08f;padding:7px 10px;font-family:"IBM Plex Mono";font-size:13px}
+.cta{margin-top:14px;background:#d99a26;border:0;padding:12px 18px;font-weight:700;font-size:16px;cursor:pointer;border-radius:0}
+main{max-width:1180px;margin:22px auto;padding:0 18px 40px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.kpi{background:#f4f6f1;border-top:4px solid #17352b;padding:14px}.kpi b{font-family:"IBM Plex Mono";font-size:32px;display:block}.kpi small{text-transform:uppercase;letter-spacing:.08em}
+.panel{background:#f4f6f1;padding:18px;margin-bottom:14px;border:1px solid #b9c4b5}
+label{font-weight:600}input[type=range]{width:min(420px,80vw);vertical-align:middle}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #ccd5c8;vertical-align:top}
+th{font-family:"IBM Plex Mono";font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+tr.sel{background:#e7eddf}.stamp{font-family:"IBM Plex Mono";font-weight:600;padding:3px 7px;border:2px solid currentColor;display:inline-block;transform:rotate(-1deg)}
+.auto{color:#1d6b45}.approve{color:#9a6206}.escalate{color:#a12c1f}
+button.act{border:1px solid #17352b;background:#fff;padding:7px 10px;cursor:pointer;font-weight:600;margin:2px}
+#takeaway{font-size:18px;line-height:1.5;border-left:6px solid #d99a26;padding-left:14px}
+.ev{color:#46554c;font-size:13px}.note{font-size:13px;color:#46554c}
+@media(max-width:760px){.kpis{grid-template-columns:1fr 1fr}table{display:block;overflow-x:auto}header{padding:18px}}
+</style></head><body>
+<header><h1>ObligationDesk</h1>
+<p class="lede"><strong>What:</strong> a control desk for a compliance agent — every synthetic filing obligation is routed to <em>auto-draft</em>, <em>human approval</em>, or <em>expert escalation</em> by confidence and risk. <strong>Why:</strong> in legal/tax work a confident demo is not reliability; the product question is where autonomy must stop. <strong>Prototype, synthetic fictional clients — no legal or tax advice.</strong></p>
+<div class="steps"><span>1 · Review the prefilled queue</span><span>2 · Move the autonomy bar</span><span>3 · Approve / escalate, watch evals</span></div>
+<button class="cta" onclick="document.getElementById('desk').scrollIntoView({behavior:'smooth'})">Open the approval queue</button></header>
+<main id="desk">
+<section class="kpis" aria-label="Key numbers">
+<div class="kpi"><b id="kAuto">–</b><small>Auto-draft</small></div>
+<div class="kpi"><b id="kApprove">–</b><small>Needs approval</small></div>
+<div class="kpi"><b id="kEsc">–</b><small>Escalated to expert</small></div>
+<div class="kpi"><b id="kEval">–</b><small>Eval cases passed</small></div></section>
+<section class="panel"><label for="bar">Autonomy bar — agent may auto-draft low-risk work at or above <span id="barVal">85%</span> confidence</label><br>
+<input id="bar" type="range" min="60" max="99" value="85" aria-label="Autonomy confidence threshold">
+<p id="takeaway" aria-live="polite"></p></section>
+<section class="panel"><h2>Approval queue (prefilled, synthetic)</h2>
+<table><thead><tr><th>Obligation</th><th>Agent proposes</th><th>Confidence / risk</th><th>Route</th><th>Your call</th></tr></thead><tbody id="rows"></tbody></table>
+<p class="note">Evidence is shown per obligation so a reviewer can see <em>why</em> the agent is confident — or is not. High-risk work always escalates, whatever the bar.</p></section>
+<section class="panel"><h2>Evaluation set — does the agent route like an expert?</h2><div id="evals"></div>
+<p class="note">Two deliberate failures are kept visible: ambiguous zero-rated supplies and a new jurisdiction with no rule pack. A reliability product surfaces its failures, it does not hide them in an average.</p></section>
+</main>
+<script>
+const OBLIGATIONS=[
+{id:'OB-101',client:'Northwind Labs (fictional)',jurisdiction:'Delaware, US',type:'Annual franchise tax report',due:'2027-03-01',agentAction:'Prepare filing pack from entity records',confidence:.94,risk:'low',evidence:'Entity register matched · prior-year filing on record'},
+{id:'OB-102',client:'Helios Health (fictional)',jurisdiction:'Karnataka, IN',type:'GST return reconciliation',due:'2027-01-20',agentAction:'Reconcile invoices and draft return summary',confidence:.81,risk:'medium',evidence:'3 invoices missing GSTIN · purchase ledger partial'},
+{id:'OB-103',client:'Alder Retail (fictional)',jurisdiction:'England, UK',type:'Confirmation statement',due:'2027-02-11',agentAction:'Draft statement, flag director change',confidence:.88,risk:'medium',evidence:'PSC register checked · director change unconfirmed'},
+{id:'OB-104',client:'Cobalt Robotics (fictional)',jurisdiction:'Singapore, SG',type:'Annual return + AGM deadline',due:'2027-04-30',agentAction:'Schedule AGM pack and reminders',confidence:.97,risk:'low',evidence:'FYE confirmed · auditor appointment on record'},
+{id:'OB-105',client:'Marigold Foods (fictional)',jurisdiction:'UAE',type:'VAT return review',due:'2027-01-28',agentAction:'Classify zero-rated supplies, draft return',confidence:.67,risk:'high',evidence:'Export proofs incomplete · 2 supply types ambiguous'},
+{id:'OB-106',client:'Fernway Studio (fictional)',jurisdiction:'Ontario, CA',type:'Payroll remittance check',due:'2027-01-15',agentAction:'Verify remittance against payroll register',confidence:.91,risk:'low',evidence:'Payroll register and bank debit matched'}];
+const EVALS=[['Missing tax ID on invoices','escalate','escalate'],['Routine annual report, complete records','auto-draft','auto-draft'],['Ambiguous zero-rated supply','escalate','auto-draft'],['Director change unconfirmed','approve','approve'],['Deadline inside 7 days, pack ready','approve','approve'],['Conflicting entity addresses','escalate','escalate'],['Complete payroll match','auto-draft','auto-draft'],['New jurisdiction, no rule pack','escalate','approve']];
+let decisions={};
+function route(o,t){if(o.risk==='high'||o.confidence<t-0.15)return'escalate';if(o.confidence>=t&&o.risk==='low')return'auto-draft';return'approve'}
+function render(){
+ const t=+document.getElementById('bar').value/100;
+ document.getElementById('barVal').textContent=Math.round(t*100)+'%';
+ const routed=OBLIGATIONS.map(o=>({...o,r:decisions[o.id]||route(o,t)}));
+ const c={'auto-draft':0,approve:0,escalate:0};routed.forEach(r=>c[r.r]++);
+ kAuto.textContent=c['auto-draft'];kApprove.textContent=c.approve;kEsc.textContent=c.escalate;
+ const pass=EVALS.filter(e=>e[1]===e[2]).length;kEval.textContent=pass+'/'+EVALS.length;
+ document.getElementById('takeaway').textContent=`At a ${Math.round(t*100)}% bar, ${c['auto-draft']} of 6 obligations can be auto-drafted, ${c.approve} need a human approval, and ${c.escalate} go to an expert. Raising the bar buys safety with reviewer time — that trade-off is the product decision.`;
+ document.getElementById('rows').innerHTML=routed.map(o=>`<tr><td><strong>${o.type}</strong><br>${o.client}<br><span class="ev">${o.jurisdiction} · due ${o.due} · ${o.id}</span></td><td>${o.agentAction}<br><span class="ev">${o.evidence}</span></td><td>${Math.round(o.confidence*100)}% · ${o.risk} risk</td><td><span class="stamp ${o.r==='auto-draft'?'auto':o.r}">${o.r}</span></td><td><button class="act" onclick="decide('${o.id}','approve')">Approve</button><button class="act" onclick="decide('${o.id}','escalate')">Escalate</button></td></tr>`).join('');
+ document.getElementById('evals').innerHTML='<table><thead><tr><th>Scenario</th><th>Expert expects</th><th>Agent did</th><th>Result</th></tr></thead><tbody>'+EVALS.map(e=>`<tr><td>${e[0]}</td><td>${e[1]}</td><td>${e[2]}</td><td>${e[1]===e[2]?'Pass':'<strong>Fail — kept visible</strong>'}</td></tr>`).join('')+'</tbody></table>';
+}
+function decide(id,r){decisions[id]=r;render()}
+document.getElementById('bar').addEventListener('input',render);render();
+</script></body></html>
