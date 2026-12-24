@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ObligationDesk — when should a compliance agent act alone?</title>
+<title>ObligationDesk: when should a compliance agent act alone?</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#dfe5dc;color:#17231d;font-family:"IBM Plex Sans",sans-serif}
@@ -20,11 +20,24 @@ tr.sel{background:#e7eddf}.stamp{font-family:"IBM Plex Mono";font-weight:600;pad
 button.act{border:1px solid #17352b;background:#fff;padding:7px 10px;cursor:pointer;font-weight:600;margin:2px}
 #takeaway{font-size:18px;line-height:1.5;border-left:6px solid #d99a26;padding-left:14px}
 .ev{color:#46554c;font-size:13px}.note{font-size:13px;color:#46554c}
-@media(max-width:760px){.kpis{grid-template-columns:1fr 1fr}table{display:block;overflow-x:auto}header{padding:18px}}
+.copilot{border:2px solid #17352b;background:#eef2e8}
+.badge{font-family:"IBM Plex Mono";font-size:12px;font-weight:600;border:2px solid #9a6206;color:#9a6206;padding:3px 8px;display:inline-block;vertical-align:middle;margin-left:8px}
+.co-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+.co-grid h3{margin:4px 0 8px;font-family:"Space Grotesk";font-size:20px}
+.co-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.co-stat{background:#f4f6f1;border:1px solid #b9c4b5;padding:10px}.co-stat b{font-family:"IBM Plex Mono";font-size:20px;display:block}
+.co-stat small{text-transform:uppercase;letter-spacing:.06em;font-size:11px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 8px}
+button.chip{border:2px solid #17352b;background:#fff;padding:8px 12px;cursor:pointer;font-weight:600;border-radius:999px}
+button.chip[aria-pressed="true"]{background:#17352b;color:#eef3ec}
+#coAnswer{background:#f4f6f1;border-left:6px solid #d99a26;padding:12px 14px;line-height:1.5;margin:0}
+.guard{font-weight:600;color:#a12c1f}
+tr[data-id]{cursor:pointer}tr.sel{outline:2px solid #d99a26;outline-offset:-2px}
+@media(max-width:760px){.kpis{grid-template-columns:1fr 1fr}table{display:block;overflow-x:auto}header{padding:18px}.co-grid{grid-template-columns:1fr}.co-stats{grid-template-columns:1fr 1fr}.badge{display:block;margin:8px 0 0;width:fit-content}}
 </style></head><body>
 <header><h1>ObligationDesk</h1>
-<p class="lede"><strong>What:</strong> a control desk for a compliance agent — every synthetic filing obligation is routed to <em>auto-draft</em>, <em>human approval</em>, or <em>expert escalation</em> by confidence and risk. <strong>Why:</strong> in legal/tax work a confident demo is not reliability; the product question is where autonomy must stop. <strong>Prototype, synthetic fictional clients — no legal or tax advice.</strong></p>
-<div class="steps"><span>1 · Review the prefilled queue</span><span>2 · Move the autonomy bar</span><span>3 · Approve / escalate, watch evals</span></div>
+<p class="lede"><strong>What:</strong> a control desk for a compliance agent: every synthetic filing obligation is routed to <em>auto-draft</em>, <em>human approval</em>, or <em>expert escalation</em> by confidence and risk. <strong>Why:</strong> in legal/tax work a confident demo is not reliability; the product question is where autonomy must stop. <strong>Prototype, synthetic fictional clients, no legal or tax advice.</strong></p>
+<div class="steps"><span>1 · Review the prefilled queue</span><span>2 · Move the autonomy bar</span><span>3 · Ask the simulated AI copilot</span><span>4 · Approve / escalate, watch evals</span></div>
 <button class="cta" onclick="document.getElementById('desk').scrollIntoView({behavior:'smooth'})">Open the approval queue</button></header>
 <main id="desk">
 <section class="kpis" aria-label="Key numbers">
@@ -32,13 +45,37 @@ button.act{border:1px solid #17352b;background:#fff;padding:7px 10px;cursor:poin
 <div class="kpi"><b id="kApprove">–</b><small>Needs approval</small></div>
 <div class="kpi"><b id="kEsc">–</b><small>Escalated to expert</small></div>
 <div class="kpi"><b id="kEval">–</b><small>Eval cases passed</small></div></section>
-<section class="panel"><label for="bar">Autonomy bar — agent may auto-draft low-risk work at or above <span id="barVal">85%</span> confidence</label><br>
+<section class="panel copilot" aria-label="Simulated AI compliance copilot">
+<h2>Simulated AI compliance copilot <span class="badge">Simulated AI · synthetic data · human approves</span></h2>
+<p id="coTriage" aria-live="polite"></p>
+<div class="co-grid">
+<div>
+<h3 id="coFocus"></h3>
+<p id="coExplain"></p>
+<p class="guard">Guardrail: never auto-approve high risk. The copilot recommends, a human makes the final call.</p>
+</div>
+<div class="co-stats">
+<div class="co-stat"><small>Recommendation</small><b id="coRec"></b></div>
+<div class="co-stat"><small>Copilot confidence</small><b id="coConf"></b></div>
+<div class="co-stat"><small>SLA risk</small><b id="coSla"></b></div>
+<div class="co-stat"><small>Obligation confidence / risk</small><b id="coRisk"></b></div>
+</div>
+</div>
+<div class="chips" role="group" aria-label="Ask the copilot">
+<button class="chip" data-chip="why" aria-pressed="true" onclick="ask('why')">Why escalate?</button>
+<button class="chip" data-chip="evidence" aria-pressed="false" onclick="ask('evidence')">What evidence missing?</button>
+<button class="chip" data-chip="sla" aria-pressed="false" onclick="ask('sla')">SLA risk?</button>
+</div>
+<p id="coAnswer" aria-live="polite"></p>
+<p class="note">Simulated AI: deterministic rules over this synthetic queue as of 24 Dec 2026, no model call and no real client data. Select any queue row, move the autonomy bar, or approve/escalate and the copilot recomputes.</p>
+</section>
+<section class="panel"><label for="bar">Autonomy bar: agent may auto-draft low-risk work at or above <span id="barVal">85%</span> confidence</label><br>
 <input id="bar" type="range" min="60" max="99" value="85" aria-label="Autonomy confidence threshold">
 <p id="takeaway" aria-live="polite"></p></section>
 <section class="panel"><h2>Approval queue (prefilled, synthetic)</h2>
 <table><thead><tr><th>Obligation</th><th>Agent proposes</th><th>Confidence / risk</th><th>Route</th><th>Your call</th></tr></thead><tbody id="rows"></tbody></table>
-<p class="note">Evidence is shown per obligation so a reviewer can see <em>why</em> the agent is confident — or is not. High-risk work always escalates, whatever the bar.</p></section>
-<section class="panel"><h2>Evaluation set — does the agent route like an expert?</h2><div id="evals"></div>
+<p class="note">Evidence is shown per obligation so a reviewer can see <em>why</em> the agent is confident, or is not. High-risk work always escalates, whatever the bar. Select a row to point the copilot at it.</p></section>
+<section class="panel"><h2>Evaluation set: does the agent route like an expert?</h2><div id="evals"></div>
 <p class="note">Two deliberate failures are kept visible: ambiguous zero-rated supplies and a new jurisdiction with no rule pack. A reliability product surfaces its failures, it does not hide them in an average.</p></section>
 </main>
 <script>
@@ -50,7 +87,53 @@ const OBLIGATIONS=[
 {id:'OB-105',client:'Marigold Foods (fictional)',jurisdiction:'UAE',type:'VAT return review',due:'2027-01-28',agentAction:'Classify zero-rated supplies, draft return',confidence:.67,risk:'high',evidence:'Export proofs incomplete · 2 supply types ambiguous'},
 {id:'OB-106',client:'Fernway Studio (fictional)',jurisdiction:'Ontario, CA',type:'Payroll remittance check',due:'2027-01-15',agentAction:'Verify remittance against payroll register',confidence:.91,risk:'low',evidence:'Payroll register and bank debit matched'}];
 const EVALS=[['Missing tax ID on invoices','escalate','escalate'],['Routine annual report, complete records','auto-draft','auto-draft'],['Ambiguous zero-rated supply','escalate','auto-draft'],['Director change unconfirmed','approve','approve'],['Deadline inside 7 days, pack ready','approve','approve'],['Conflicting entity addresses','escalate','escalate'],['Complete payroll match','auto-draft','auto-draft'],['New jurisdiction, no rule pack','escalate','approve']];
-let decisions={};
+let decisions={};let selectedId='OB-105';let activeChip='why';
+const REVIEW_DATE='2026-12-24';
+function gapsOf(o){return o.evidence.split(' · ').filter(e=>/missing|partial|unconfirmed|incomplete|ambiguous/i.test(e))}
+function daysUntil(due){return Math.round((Date.parse(due+'T00:00:00Z')-Date.parse(REVIEW_DATE+'T00:00:00Z'))/86400000)}
+function copilot(o,t){
+ const gaps=gapsOf(o),days=daysUntil(o.due),r=route(o,t),dec=decisions[o.id];
+ let rec,conf;
+ if(dec){rec=dec;conf=dec==='escalate'?92:70}
+ else if(r==='escalate'){rec='escalate';conf=o.risk==='high'?92:84}
+ else if(gaps.length){rec='request evidence';conf=80-3*gaps.length}
+ else{rec='approve';conf=o.confidence>=t?Math.min(96,Math.round(o.confidence*100)-3):72}
+ const sla=dec==='approve'?'low':(days<=21?'high':days<=35?'medium':'low');
+ return{rec,conf,gaps,days,sla,r,dec};
+}
+function chipAnswer(o,t,c){
+ const bar=Math.round(t*100),pct=Math.round(o.confidence*100);
+ if(activeChip==='evidence'){
+   return c.gaps.length?`Missing or weak evidence for ${o.id}: ${c.gaps.join('; ')}. Request these before approval, so the reviewer is not guessing from a partial record.`:`No missing evidence in the synthetic record for ${o.id}: ${o.evidence}. That is why the copilot can recommend ${c.rec} at ${c.conf}% confidence.`;
+ }
+ if(activeChip==='sla'){
+   const owner=c.dec==='approve'?'A human decision is recorded, so SLA risk drops to low.':c.dec==='escalate'?'It sits with an expert after escalation, so the deadline still needs expert turnaround.':'No human decision is recorded yet, so the clock is still running.';
+   return `SLA risk for ${o.id} is ${c.sla}: due ${o.due}, ${c.days} days from the synthetic review date 24 Dec 2026. ${owner}`;
+ }
+ if(c.dec==='approve'&&o.risk==='high')return `A human approved ${o.id}, but the copilot would not auto-approve it: high risk, ${pct}% confidence against a ${bar}% bar, with gaps (${c.gaps.join('; ')||'none listed'}). High risk needs a named human decision on record, which this now is.`;
+ if(c.r==='escalate')return `Escalate ${o.id} because it is ${o.risk} risk at ${pct}% confidence against a ${bar}% autonomy bar${c.gaps.length?', and the evidence has gaps: '+c.gaps.join('; '):''}. The cost of a wrong filing beats the cost of expert review.`;
+ return `No escalation needed for ${o.id} at a ${bar}% bar: ${o.risk} risk, ${pct}% confidence, route ${c.r}. The copilot recommends ${c.rec} instead. Escalation would trigger if risk were high or confidence fell below ${bar-15}%.`;
+}
+function renderCopilot(t){
+ const o=OBLIGATIONS.find(x=>x.id===selectedId)||OBLIGATIONS[0];
+ const c=copilot(o,t);
+ const counts={approve:0,escalate:0,'request evidence':0};
+ OBLIGATIONS.forEach(x=>counts[copilot(x,t).rec]++);
+ document.getElementById('coTriage').textContent=`Triage of 6 synthetic obligations at a ${Math.round(t*100)}% bar: ${counts.escalate} escalate, ${counts['request evidence']} request evidence, ${counts.approve} approve. Highest risk first: OB-105 Marigold Foods VAT return review.`;
+ document.getElementById('coFocus').textContent=`${o.id}: ${o.type}, ${o.client}`;
+ const pct=Math.round(o.confidence*100);
+ document.getElementById('coExplain').textContent=c.dec
+   ?`Human decision recorded: ${c.dec}. Copilot read: ${o.risk} risk, ${pct}% confidence, due ${o.due} (${c.days} days), evidence gaps: ${c.gaps.join('; ')||'none'}. ${o.risk==='high'&&c.dec==='approve'?'This is a human override of a high risk item, never an auto-approval.':'The recommendation now reflects your call.'}`
+   :`Why this one: ${o.risk} risk, ${pct}% confidence against a ${Math.round(t*100)}% bar, due ${o.due} (${c.days} days). Evidence gaps: ${c.gaps.join('; ')||'none'}. Agent proposes: ${o.agentAction}.`;
+ document.getElementById('coRec').textContent=c.rec;
+ document.getElementById('coConf').textContent=c.conf+'%';
+ document.getElementById('coSla').textContent=`${c.sla} (${c.days} days)`;
+ document.getElementById('coRisk').textContent=`${pct}% · ${o.risk}`;
+ document.getElementById('coAnswer').textContent=chipAnswer(o,t,c);
+ document.querySelectorAll('button.chip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.chip===activeChip)));
+}
+function ask(chip){activeChip=chip;render()}
+function selectRow(id){selectedId=id;render()}
 function route(o,t){if(o.risk==='high'||o.confidence<t-0.15)return'escalate';if(o.confidence>=t&&o.risk==='low')return'auto-draft';return'approve'}
 function render(){
  const t=+document.getElementById('bar').value/100;
@@ -59,10 +142,11 @@ function render(){
  const c={'auto-draft':0,approve:0,escalate:0};routed.forEach(r=>c[r.r]++);
  kAuto.textContent=c['auto-draft'];kApprove.textContent=c.approve;kEsc.textContent=c.escalate;
  const pass=EVALS.filter(e=>e[1]===e[2]).length;kEval.textContent=pass+'/'+EVALS.length;
- document.getElementById('takeaway').textContent=`At a ${Math.round(t*100)}% bar, ${c['auto-draft']} of 6 obligations can be auto-drafted, ${c.approve} need a human approval, and ${c.escalate} go to an expert. Raising the bar buys safety with reviewer time — that trade-off is the product decision.`;
- document.getElementById('rows').innerHTML=routed.map(o=>`<tr><td><strong>${o.type}</strong><br>${o.client}<br><span class="ev">${o.jurisdiction} · due ${o.due} · ${o.id}</span></td><td>${o.agentAction}<br><span class="ev">${o.evidence}</span></td><td>${Math.round(o.confidence*100)}% · ${o.risk} risk</td><td><span class="stamp ${o.r==='auto-draft'?'auto':o.r}">${o.r}</span></td><td><button class="act" onclick="decide('${o.id}','approve')">Approve</button><button class="act" onclick="decide('${o.id}','escalate')">Escalate</button></td></tr>`).join('');
- document.getElementById('evals').innerHTML='<table><thead><tr><th>Scenario</th><th>Expert expects</th><th>Agent did</th><th>Result</th></tr></thead><tbody>'+EVALS.map(e=>`<tr><td>${e[0]}</td><td>${e[1]}</td><td>${e[2]}</td><td>${e[1]===e[2]?'Pass':'<strong>Fail — kept visible</strong>'}</td></tr>`).join('')+'</tbody></table>';
+ document.getElementById('takeaway').textContent=`At a ${Math.round(t*100)}% bar, ${c['auto-draft']} of 6 obligations can be auto-drafted, ${c.approve} need a human approval, and ${c.escalate} go to an expert. Raising the bar buys safety with reviewer time. That trade-off is the product decision.`;
+ document.getElementById('rows').innerHTML=routed.map(o=>`<tr data-id="${o.id}" class="${o.id===selectedId?'sel':''}" onclick="selectRow('${o.id}')"><td><strong>${o.type}</strong><br>${o.client}<br><span class="ev">${o.jurisdiction} · due ${o.due} · ${o.id}</span></td><td>${o.agentAction}<br><span class="ev">${o.evidence}</span></td><td>${Math.round(o.confidence*100)}% · ${o.risk} risk</td><td><span class="stamp ${o.r==='auto-draft'?'auto':o.r}">${o.r}</span></td><td><button class="act" onclick="event.stopPropagation();selectRow('${o.id}')">Ask copilot</button><button class="act" onclick="event.stopPropagation();decide('${o.id}','approve')">Approve</button><button class="act" onclick="event.stopPropagation();decide('${o.id}','escalate')">Escalate</button></td></tr>`).join('');
+ document.getElementById('evals').innerHTML='<table><thead><tr><th>Scenario</th><th>Expert expects</th><th>Agent did</th><th>Result</th></tr></thead><tbody>'+EVALS.map(e=>`<tr><td>${e[0]}</td><td>${e[1]}</td><td>${e[2]}</td><td>${e[1]===e[2]?'Pass':'<strong>Fail, kept visible</strong>'}</td></tr>`).join('')+'</tbody></table>';
+ renderCopilot(t);
 }
-function decide(id,r){decisions[id]=r;render()}
+function decide(id,r){decisions[id]=r;selectedId=id;render()}
 document.getElementById('bar').addEventListener('input',render);render();
 </script></body></html>
